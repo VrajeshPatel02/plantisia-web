@@ -1,0 +1,52 @@
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #13251b;
+  color: #fff;
+  clip-path: inset(0% 0% 0% 0%);
+}
+
+.stack {
+  position: relative;
+  width: clamp(11rem, 22.4vw, 20.125rem);
+  aspect-ratio: 3 / 4;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #294234;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.label {
+  position: absolute;
+  bottom: clamp(2rem, 7vh, 4rem);
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    display: none;
+  }
+}

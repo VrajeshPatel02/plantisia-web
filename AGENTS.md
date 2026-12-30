@@ -36,3 +36,11 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## UI component preferences
+
+- Prefer the shadcn components already installed in `components/ui` for common interface elements such as buttons, accordions, dialogs, inputs, and carousels. Check the existing component API before building a replacement.
+- When a suitable shadcn component is not present, check the configured shadcn registries before implementing a custom primitive.
+- Build reusable components when a section or interaction is likely to be used on more than one page, or when its content and behavior should be configurable with props.
+- Keep page-specific content and data in the page or feature layer; keep reusable presentation and interaction logic in components.
+- Use Hugeicons for interface icons, consistent with the project’s installed icon library.

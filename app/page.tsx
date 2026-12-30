@@ -1,69 +1,110 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import { HomeBannerCarousel } from "@/components/home/home-banner";
+import { Navigation } from "@/components/home/navigation";
+import {
+  CategoryRail,
+  HomeFooter,
+  ProductGrid,
+  SectionHeading,
+  ShopByNeed,
+  DeliveryTrustStrip,
+} from "@/components/home/home-sections";
+import { getHomeData } from "@/lib/home-data";
+import { DroppingCardsLoader } from "@/components/ui/dropping-cards-loader";
+import { FAQ, type FaqItem } from "@/components/home/faq";
+import { CTASection } from "@/components/home/cta-section";
+
+const plantFaqs: FaqItem[] = [
+  { question: "How do I choose the right plant for my home?", answer: "Start with the light available in your room and the space you have. Use the product details to check each plant’s care needs, mature size, and pot options before choosing." },
+  { question: "How often should I water my plant?", answer: "Watering depends on the plant, pot, and season. Check the soil first and water when the top layer feels dry; avoid leaving roots in standing water." },
+  { question: "Are the plants suitable for beginners?", answer: "Many are. Review each plant’s care level and instructions on its product page, or contact our support team for a recommendation." },
+  { question: "How long does delivery take?", answer: "Delivery timing depends on your location. Contact our support team with your PIN code for an estimate before ordering." },
+  { question: "What if my plant arrives damaged?", answer: "Please contact our support team with your order details and photos of the plant and packaging. We’ll help arrange a replacement." },
+  { question: "How do pot sizes work?", answer: "Check the product details for the included pot size and dimensions. If a listing doesn’t show the measurements you need, contact support before ordering." },
+  { question: "Can I order pots and soil along with plants?", answer: "Yes. Browse the shop for pots, soil, and other growing essentials to pair with your plants." },
+];
+
+function loaderBannerImage(mediaUrl: string, mediaType: string) {
+  if (mediaType.toUpperCase() === "YOUTUBE") {
+    try {
+      const url = new URL(mediaUrl);
+      const id = url.hostname.includes("youtu.be") ? url.pathname.split("/").filter(Boolean)[0] : url.searchParams.get("v");
+      return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : mediaUrl;
+    } catch {
+      return mediaUrl;
+    }
+  }
+  if (mediaType.toUpperCase() === "VIDEO") return mediaUrl.replace(/\.(mp4|mov|webm|m4v|avi)(\?.*)?$/i, ".jpg");
+  return mediaUrl;
+}
+
+async function HomeContent() {
+  const { banners, categories, popularProducts, topRatedProducts } = await getHomeData();
+  const productImages = [...popularProducts, ...topRatedProducts]
+    .filter((product, index, products) => product.primaryImageUrl && products.findIndex((item) => item.primaryImageUrl === product.primaryImageUrl) === index)
+    .slice(0, 4)
+    .map((product) => ({ src: product.primaryImageUrl!, alt: product.name }));
+  const banner = banners[0];
+  const loaderImages = banner?.mediaUrl
+    ? [...productImages, { src: loaderBannerImage(banner.mediaUrl, banner.mediaType), alt: banner.title || banner.name || "Plantisia home" }]
+    : productImages;
+
+  return (
+    <>
+      <DroppingCardsLoader images={loaderImages} />
+      <main className="flex-1">
+        <HomeBannerCarousel banners={banners} />
+        <div className="mx-auto flex max-w-[1536px] flex-col gap-10 px-5 py-8 sm:gap-12 lg:px-8 lg:py-10">
+          {categories.length > 0 && (
+            <section data-loader-in id="categories" aria-label="Explore categories">
+              <SectionHeading title="Explore categories" href="/shop" action="Shop all" />
+              <CategoryRail categories={categories} />
+            </section>
+          )}
+
+          <div data-loader-in><ShopByNeed /></div>
+
+          <section data-loader-in id="popular" aria-label="Popular plants">
+            <SectionHeading title="Popular this week" href="/shop" />
+            <ProductGrid products={popularProducts} />
+          </section>
+
+          <section data-loader-in id="new-arrivals" aria-label="New arrivals">
+            <SectionHeading title="New arrivals" href="/shop?sort=avgRating%3ADESC" />
+            <ProductGrid products={topRatedProducts} />
+          </section>
+
+          <div data-loader-in><DeliveryTrustStrip /></div>
+
+          <div data-loader-in><FAQ items={plantFaqs} /></div>
+
+          <div data-loader-in><CTASection /></div>
+        </div>
+      </main>
+    </>
+  );
+}
+
+function HomeLoading() {
+  return (
+    <main className="mx-auto min-h-[55vh] w-full max-w-[1536px] px-5 py-8 lg:px-8">
+      <div className="aspect-[16/9] animate-pulse rounded-3xl bg-primary-light md:aspect-[8/3]" />
+      <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => <div key={index} className="aspect-[4/5] animate-pulse rounded-3xl bg-surface-variant" />)}
+      </div>
+    </main>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <Navigation overlay />
+      <div aria-hidden="true" className="h-[154px] md:h-[188px] xl:h-[108px]" />
+      <Suspense fallback={<HomeLoading />}><HomeContent /></Suspense>
+      <HomeFooter />
+    </>
   );
 }
+
+
